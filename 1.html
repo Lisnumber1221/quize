@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sequence Quiz Bot</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .chat-container {
+        width: 90%;
+        max-width: 450px;
+        height: 90vh;
+        max-height: 650px;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .chat-header {
+        background: #0077b6;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      .chat-body {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .message {
+        margin: 5px 0;
+        padding: 10px;
+        border-radius: 12px;
+        max-width: 80%;
+        word-wrap: break-word;
+      }
+
+      .bot-message {
+        background: #f1f1f1;
+        align-self: flex-start;
+      }
+
+      .user-message {
+        background: #0077b6;
+        color: white;
+        align-self: flex-end;
+      }
+
+      .correct {
+        color: green;
+        font-weight: bold;
+      }
+
+      .incorrect {
+        color: red;
+        font-weight: bold;
+      }
+
+      .chat-footer {
+        display: flex;
+        border-top: 1px solid #ddd;
+      }
+
+      .chat-footer input {
+        flex: 1;
+        border: none;
+        padding: 12px;
+        font-size: 14px;
+        outline: none;
+      }
+
+      .chat-footer button {
+        background: #0077b6;
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .chat-footer button:hover {
+        background: #005f87;
+      }
+
+      /* 📱 Responsive adjustments */
+      @media (max-width: 600px) {
+        .chat-container {
+          width: 100%;
+          height: 100vh;
+          border-radius: 0;
+          max-width: none;
+          max-height: none;
+        }
+
+        .chat-header {
+          font-size: 16px;
+          padding: 12px;
+        }
+
+        .chat-footer input {
+          font-size: 16px;
+          padding: 14px;
+        }
+
+        .chat-footer button {
+          padding: 14px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">Sequence Quiz Bot 📘</div>
+      <div class="chat-body" id="chat-body">
+        <div class="message bot-message">Hi! Let’s practice Sequences 🎯</div>
+      </div>
+      <div class="chat-footer">
+        <input type="text" id="user-input" placeholder="Type your answer..." />
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Find the 10th term of the arithmetic sequence: 2, 5, 8, ...",
+          a: "29",
+          e: "nth = a + (n-1)d = 2 + 9×3 = 29",
+        },
+        {
+          q: "Find the 15th term of 7, 11, 15, ...",
+          a: "63",
+          e: "nth = 7 + (15-1)×4 = 63",
+        },
+        {
+          q: "Sum of first 20 terms of 3, 6, 9, ...",
+          a: "630",
+          e: "Sₙ = n/2(2a+(n-1)d) = 20/2(6+(19×3))=630",
+        },
+        {
+          q: "Sum of first 10 terms of 5, 10, 15, ...",
+          a: "275",
+          e: "Sₙ = n/2(2a+(n-1)d) = 10/2(10+(9×5))=275",
+        },
+        {
+          q: "Find 8th term of GP: 2, 4, 8, ...",
+          a: "256",
+          e: "nth = arⁿ⁻¹ = 2×2⁷=256",
+        },
+        {
+          q: "Find 6th term of GP: 3, 6, 12, ...",
+          a: "96",
+          e: "nth = 3×2⁵=96",
+        },
+        {
+          q: "Sum of first 5 terms of GP: 2, 6, 18, ...",
+          a: "242",
+          e: "Sₙ = a(rⁿ-1)/(r-1)=2(3⁵-1)/2=242",
+        },
+        {
+          q: "Sum of first 4 terms of GP: 5, 15, 45, ...",
+          a: "200",
+          e: "Sₙ = 5(3⁴-1)/2=200",
+        },
+        {
+          q: "Find 12th term of AP: 10, 20, 30, ...",
+          a: "120",
+          e: "nth=10+(11×10)=120",
+        },
+        {
+          q: "Find 25th term of AP: 4, 9, 14, ...",
+          a: "124",
+          e: "nth=4+(24×5)=124",
+        },
+        {
+          q: "Find common difference of AP: 8, 13, 18, ...",
+          a: "5",
+          e: "d=13-8=5",
+        },
+        { q: "Find common ratio of GP: 7, 21, 63, ...", a: "3", e: "r=21/7=3" },
+        {
+          q: "Sum of first 7 terms of AP: 1, 4, 7, ...",
+          a: "77",
+          e: "Sₙ=7/2(2+6×3)=77",
+        },
+        { q: "Find 9th term of GP: 1, 2, 4, ...", a: "256", e: "nth=1×2⁸=256" },
+        {
+          q: "Find 5th term of AP: 12, 17, 22, ...",
+          a: "32",
+          e: "nth=12+(4×5)=32",
+        },
+        {
+          q: "Find sum of first 6 terms of GP: 2, 4, 8, ...",
+          a: "126",
+          e: "Sₙ=2(2⁶-1)=126",
+        },
+        {
+          q: "Find 20th term of AP: 1, 3, 5, ...",
+          a: "39",
+          e: "nth=1+(19×2)=39",
+        },
+        {
+          q: "Find 7th term of AP: 100, 95, 90, ...",
+          a: "70",
+          e: "nth=100+(6×-5)=70",
+        },
+        {
+          q: "Find sum of first 12 terms of AP: 2, 4, 6, ...",
+          a: "156",
+          e: "Sₙ=12/2(4+11×2)=156",
+        },
+        {
+          q: "Find sum of first 8 terms of GP: 1, 3, 9, ...",
+          a: "3280",
+          e: "Sₙ=(3⁸-1)/2=3280",
+        },
+      ];
+
+      let current = 0;
+
+      function askQuestion() {
+        if (current < questions.length) {
+          addMessage(questions[current].q, "bot-message");
+        } else {
+          addMessage("🎉 Quiz finished! Great job!", "bot-message");
+          addMessage("🔄 Type 'restart' to try again.", "bot-message");
+        }
+      }
+
+      function sendMessage() {
+        const input = document.getElementById("user-input");
+        const userAns = input.value.trim().toLowerCase();
+        if (userAns === "") return;
+
+        addMessage(input.value, "user-message");
+        input.value = "";
+
+        if (userAns === "restart") {
+          current = 0;
+          document.getElementById("chat-body").innerHTML =
+            '<div class="message bot-message">Hi! Let’s practice Sequences 🎯</div>';
+          askQuestion();
+          return;
+        }
+
+        if (current < questions.length) {
+          const correct = questions[current].a.toLowerCase();
+          if (userAns.replace(/\s+/g, "") === correct.replace(/\s+/g, "")) {
+            addMessage(
+              "✅ Correct! " + questions[current].e,
+              "bot-message correct"
+            );
+          } else {
+            addMessage(
+              "❌ Incorrect. " + questions[current].e,
+              "bot-message incorrect"
+            );
+          }
+          current++;
+          setTimeout(askQuestion, 1000);
+        }
+      }
+
+      function addMessage(text, className) {
+        const chatBody = document.getElementById("chat-body");
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${className}`;
+        msgDiv.innerText = text;
+        chatBody.appendChild(msgDiv);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      document
+        .getElementById("user-input")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") sendMessage();
+        });
+
+      askQuestion();
+    </script>
+  </body>
+</html>
